@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<link rel="icon" href="data:,">
+<title>Anteprima riservata</title>
+<style>
+*{box-sizing:border-box;margin:0}
+body{background:#000;color:#fff;font:16px/1.5 system-ui,sans-serif;min-height:100svh;display:grid;place-items:center;padding:24px}
+form{width:min(320px,100%);display:grid;gap:12px}
+h1{font-size:22px;font-weight:600}
+input,button{font:inherit;padding:13px 14px;border:1px solid #fff;border-radius:0;width:100%}
+input{background:#000;color:#fff}
+button{background:#fff;color:#000;font-weight:600;cursor:pointer}
+button:disabled{opacity:.5}
+p{min-height:1.5em;color:#bbb;font-size:14px}
+</style>
+</head>
+<body>
+<form id="f">
+<h1><label for="p">Anteprima riservata</label></h1>
+<input id="p" type="password" autocomplete="current-password" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Password" required>
+<button>Entra</button>
+<p id="m" role="status"></p>
+</form>
+<script>
+const C={"it":600000,"salt":"5Q8nZfe1f/f0/F0YUvn/MQ==","man":"x/f03e44851624bf4f720ec6d5"};
+const $=id=>document.getElementById(id);
+const db=()=>new Promise((ok,no)=>{const r=indexedDB.open('anteprima',1);r.onupgradeneeded=()=>r.result.createObjectStore('k');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
+const put=async v=>{const d=await db();await new Promise((ok,no)=>{const t=d.transaction('k','readwrite');t.objectStore('k').put(v,'k');t.oncomplete=ok;t.onerror=()=>no(t.error)})};
+async function sw(){
+  await navigator.serviceWorker.register('sw.js');
+  await navigator.serviceWorker.ready;
+  if(!navigator.serviceWorker.controller)await new Promise(ok=>{navigator.serviceWorker.addEventListener('controllerchange',ok,{once:true});setTimeout(ok,2500)});
+}
+if(!navigator.serviceWorker||!window.DecompressionStream){$('m').textContent='Apri il link in Safari o Chrome.';$('f').querySelector('button').disabled=true}
+$('f').onsubmit=async e=>{
+  e.preventDefault();const b=e.target.querySelector('button');b.disabled=true;$('m').textContent='Controllo…';
+  try{
+    const base=await crypto.subtle.importKey('raw',new TextEncoder().encode($('p').value.trim().toLowerCase()),'PBKDF2',false,['deriveKey']);
+    const key=await crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',iterations:C.it,salt:Uint8Array.from(atob(C.salt),c=>c.charCodeAt(0))},base,{name:'AES-GCM',length:256},false,['decrypt']);
+    const m=new Uint8Array(await(await fetch(C.man,{cache:'no-store'})).arrayBuffer());
+    try{await crypto.subtle.decrypt({name:'AES-GCM',iv:m.slice(0,12)},key,m.slice(12))}catch{throw new Error('Password sbagliata.')}
+    $('m').textContent='Apro il sito…';
+    await put({key,man:C.man});await sw();location.reload();
+  }catch(err){$('m').textContent=err.message||'Qualcosa non va. Ricarica la pagina.';b.disabled=false}
+};
+</script>
+</body>
+</html>
