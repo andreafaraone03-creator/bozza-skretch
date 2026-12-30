@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Skretch</title>
 <meta name="description" content="Maglia a manica lunga in cotone pesante, stampata dal collo al polso. In positivo e in negativo.">
-<link rel="stylesheet" href="stile.css?v=50fbf94d">
+<link rel="stylesheet" href="stile.css?v=c55c4906">
 </head>
 <body class="lock">
 <div id="stage" aria-hidden="true"><canvas id="film"></canvas><i id="sl"></i><i id="sr"></i><i id="sb"></i><i id="sw"></i></div>
@@ -34,6 +34,7 @@
     <section id="negativo" data-f="635" style="--h:170"><div class="cap l"><h2>Poi la luce si inverte.</h2><p>Stessa maglia, in negativo. Quello che era nero si accende.</p></div></section>
   </div>
 
+  <div id="coda">
   <section id="dettagli">
     <h2>Avvicinati.</h2>
     <figure class="a"><div class="z"><img src="img/m0.webp" width="1440" height="960" loading="lazy" alt="Macro della stampa nera in rilievo sulla maglina della manica"></div><figcaption><h3>Stampa</h3><p>Dal busto alle maniche alla schiena, senza riquadri.</p></figcaption></figure>
@@ -87,11 +88,64 @@
       <p id="cmsg" class="msg" role="status"></p>
     </form>
   </section>
+  </div>
 </main>
 <footer id="piede"><div id="fword" role="img" aria-label="Skretch"></div><p>Versione dimostrativa. I moduli non inviano dati. Qui andranno Instagram, email e note legali.</p></footer>
 </div>
-<script>window.__ver="?v=50fbf94d"</script>
-<script src="film/n.js?v=50fbf94d"></script>
-<script src="sito.js?v=50fbf94d"></script>
+<!-- telefono: dalle quattro foto in poi la pagina segue la versione 2 -->
+<template id="coda-tel">
+  <section id="dettagli">
+    <h2>Com’è fatta</h2>
+    <div class="quattro">
+      <figure><img src="img/m0.webp" width="1440" height="960" loading="lazy" alt="Stampa nera in rilievo sulla maglina, da vicino"><figcaption><h3>Stampa</h3><p>Busto, maniche e schiena, senza riquadri.</p></figcaption></figure>
+      <figure><img src="img/m1.webp" width="1440" height="960" loading="lazy" alt="Costina del collo e la sua cucitura, da vicino"><figcaption><h3>Collo</h3><p>Costina 1×1 da 320 g/m², tiene la forma.</p></figcaption></figure>
+      <figure><img src="img/m2.webp" width="1440" height="960" loading="lazy" alt="Doppia cucitura sul polso, da vicino"><figcaption><h3>Cuciture</h3><p>Doppio ago su polsi e orlo.</p></figcaption></figure>
+      <figure><img src="img/m3.webp" width="1440" height="960" loading="lazy" alt="Cucitura tra spalla e manica, da vicino"><figcaption><h3>Tessuto</h3><p>100% cotone pettinato, 240 g/m².</p></figcaption></figure>
+    </div>
+  </section>
+
+  <section id="prenota">
+    <div class="foto" data-s="bianca"><img data-s="bianca" src="img/bf.webp" width="960" height="1200" alt="Maglia bianca, fronte" loading="lazy"><img data-s="bianca-retro" src="img/br.webp" width="960" height="1200" alt="Maglia bianca, retro" loading="lazy"><img data-s="nera" src="img/nf.webp" width="960" height="1200" alt="Maglia nera, fronte" loading="lazy"><img data-s="nera-retro" src="img/nr.webp" width="960" height="1200" alt="Maglia nera, retro" loading="lazy"><button id="gira" type="button" aria-pressed="false">Vedi il retro</button></div>
+    <form id="order" novalidate>
+      <h2>Scegli la tua</h2>
+      <fieldset><legend>Colore</legend><div class="seg">
+        <label><input type="radio" name="v" value="bianca" checked><span>Bianca</span></label>
+        <label><input type="radio" name="v" value="nera"><span>Nera</span></label></div></fieldset>
+      <fieldset><legend>Taglia</legend><div class="seg">
+        <label><input type="radio" name="t" value="S"><span>S</span></label>
+        <label><input type="radio" name="t" value="M" checked><span>M</span></label>
+        <label><input type="radio" name="t" value="L"><span>L</span></label></div>
+        <dl id="mis"></dl></fieldset>
+      <label class="f" for="mail">La tua email</label>
+      <input id="mail" type="email" autocomplete="email" placeholder="nome@esempio.it" required aria-describedby="omsg">
+      <button class="btn" type="submit">Prenota la tua</button>
+      <p id="omsg" class="msg" role="status">Prenoti senza pagare. Prezzo e data di uscita arrivano prima a chi è in lista.</p>
+    </form>
+  </section>
+
+  <section id="domande">
+    <h2>Domande</h2>
+    <div>
+      <details><summary>Che taglia prendo?</summary><p>Confronta le misure con una maglia che hai già, stesa sul tavolo. La vestibilità è ampia e la spalla scende.</p></details>
+      <details><summary>Bianca e nera hanno lo stesso disegno?</summary><p>Sì, una è il negativo dell’altra.</p></details>
+      <details><summary>Quando pago?</summary><p>Non adesso. La prenotazione serve a ricevere prezzo e data prima degli altri.</p></details>
+    </div>
+  </section>
+
+  <section id="contatti">
+    <h2>Scrivici</h2>
+    <form id="msg" novalidate>
+      <div><label class="f" for="nome">Nome</label><input id="nome" autocomplete="name" required></div>
+      <div><label class="f" for="cmail">Email</label><input id="cmail" type="email" autocomplete="email" required></div>
+      <div class="w"><label class="f" for="testo">Messaggio</label><textarea id="testo" rows="4" required></textarea></div>
+      <button class="btn" type="submit">Invia il messaggio</button>
+      <p id="cmsg" class="msg" role="status"></p>
+    </form>
+  </section>
+</template>
+<template id="piede-tel"><footer><b class="brand">Skretch</b><p>Versione dimostrativa. I moduli non inviano dati. Qui andranno Instagram, email e note legali.</p></footer></template>
+<script>window.__ver="?v=c55c4906"</script>
+<script src="film/n.js?v=c55c4906"></script>
+<script src="sito.js?v=c55c4906"></script>
 </body>
 </html>
