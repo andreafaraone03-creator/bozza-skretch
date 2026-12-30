@@ -1,52 +1,93 @@
 <!DOCTYPE html>
 <html lang="it">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="robots" content="noindex,nofollow,noarchive">
 <link rel="icon" href="data:,">
-<title>Anteprima riservata</title>
-<style>
-*{box-sizing:border-box;margin:0}
-body{background:#000;color:#fff;font:16px/1.5 system-ui,sans-serif;min-height:100svh;display:grid;place-items:center;padding:24px}
-form{width:min(320px,100%);display:grid;gap:12px}
-h1{font-size:22px;font-weight:600}
-input,button{font:inherit;padding:13px 14px;border:1px solid #fff;border-radius:0;width:100%}
-input{background:#000;color:#fff}
-button{background:#fff;color:#000;font-weight:600;cursor:pointer}
-button:disabled{opacity:.5}
-p{min-height:1.5em;color:#bbb;font-size:14px}
-</style>
+<meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Skretch</title>
+<meta name="description" content="Maglia a manica lunga in cotone pesante, stampata dal collo al polso. In positivo e in negativo.">
+<link rel="stylesheet" href="stile.css">
 </head>
-<body>
-<form id="f">
-<h1><label for="p">Anteprima riservata</label></h1>
-<input id="p" type="password" autocomplete="current-password" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Password" required>
-<button>Entra</button>
-<p id="m" role="status"></p>
-</form>
-<script>
-const C={"it":600000,"salt":"5Q8nZfe1f/f0/F0YUvn/MQ==","man":"x/f03e44851624bf4f720ec6d5"};
-const $=id=>document.getElementById(id);
-const db=()=>new Promise((ok,no)=>{const r=indexedDB.open('anteprima',1);r.onupgradeneeded=()=>r.result.createObjectStore('k');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
-const put=async v=>{const d=await db();await new Promise((ok,no)=>{const t=d.transaction('k','readwrite');t.objectStore('k').put(v,'k');t.oncomplete=ok;t.onerror=()=>no(t.error)})};
-async function sw(){
-  await navigator.serviceWorker.register('sw.js');
-  await navigator.serviceWorker.ready;
-  if(!navigator.serviceWorker.controller)await new Promise(ok=>{navigator.serviceWorker.addEventListener('controllerchange',ok,{once:true});setTimeout(ok,2500)});
-}
-if(!navigator.serviceWorker||!window.DecompressionStream){$('m').textContent='Apri il link in Safari o Chrome.';$('f').querySelector('button').disabled=true}
-$('f').onsubmit=async e=>{
-  e.preventDefault();const b=e.target.querySelector('button');b.disabled=true;$('m').textContent='Controllo…';
-  try{
-    const base=await crypto.subtle.importKey('raw',new TextEncoder().encode($('p').value.trim().toLowerCase()),'PBKDF2',false,['deriveKey']);
-    const key=await crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',iterations:C.it,salt:Uint8Array.from(atob(C.salt),c=>c.charCodeAt(0))},base,{name:'AES-GCM',length:256},false,['decrypt']);
-    const m=new Uint8Array(await(await fetch(C.man,{cache:'no-store'})).arrayBuffer());
-    try{await crypto.subtle.decrypt({name:'AES-GCM',iv:m.slice(0,12)},key,m.slice(12))}catch{throw new Error('Password sbagliata.')}
-    $('m').textContent='Apro il sito…';
-    await put({key,man:C.man});await sw();location.reload();
-  }catch(err){$('m').textContent=err.message||'Qualcosa non va. Ricarica la pagina.';b.disabled=false}
-};
-</script>
+<body class="lock">
+<div id="stage" aria-hidden="true"><canvas id="film"></canvas><i id="sl"></i><i id="sr"></i><i id="sb"></i><i id="sw"></i></div>
+<div id="intro"><div id="iword" aria-hidden="true"></div><i id="load"></i><button id="skip" type="button">Salta l’intro</button></div>
+
+<header>
+  <a href="#inizio" class="brand">Skretch</a>
+  <nav><a href="#maglia">La maglia</a><a href="#dettagli">Dettagli</a><a href="#versioni">Versioni</a><a href="#contatti">Contatti</a></nav>
+  <a href="#prenota" class="btn">Prenota</a>
+</header>
+
+<main>
+  <div id="story">
+    <section id="inizio" data-f="0" style="--h:125"><div class="hero"><h1>Stampata dal collo al polso.</h1><div class="hc"><p>Manica lunga in cotone pesante da 240 g/m². In bianco e nel suo negativo.</p><a class="btn" href="#prenota">Prenota la tua</a></div></div></section>
+    <section id="maglia" data-f="44" style="--h:150;--g:80"><div class="cap l"><h2>Da lontano è un buco nero.</h2><p>Da vicino ti guarda. I raggi attraversano il busto fino alle cuciture.</p></div></section>
+    <section id="collo" data-f="148" style="--h:150;--g:80"><div class="cap c"><h2>Spine intorno al collo.</h2><p>Quattro punte a filo del girocollo. Costina 1×1 da 320 g/m², 95% cotone e 5% elastan.</p></div></section>
+    <section id="manica" data-f="246" data-g="336" style="--h:400"><div class="cap l"><p class="cm"><b id="cm">0</b><span>cm dalla spalla</span></p>
+      <div class="swap"><div><h2>Tutta la manica è un disegno.</h2><p>Una tavola incisa che parte sotto la spalla e non lascia spazi vuoti.</p></div><div><h2>Il nero si sente sotto le dita.</h2><p>L’incisione fa da fondo. Sopra passa il segno pieno, spesso e tagliente.</p></div><div><h2>Fino al polso.</h2><p>60,5 cm di manica in taglia M. Il disegno finisce dove finisce la maglia.</p></div></div></div></section>
+    <section id="cuciture" data-f="365" style="--h:150;--g:80"><div class="cap l"><h2>Doppio ago su polsi e orlo.</h2><p>Due file di punti a 6 mm l’una dall’altra. All’interno, taglia e cuci a cinque fili.</p></div></section>
+    <section id="schiena" data-f="469" style="--h:150;--g:20"><div class="cap r"><h2>Dietro cresce dal collo all’orlo.</h2><p>Una stampa continua su tutta la schiena, che passa anche sopra la costina.</p></div></section>
+    <section id="spine" data-f="535" style="--h:150;--g:90"><div class="cap r"><h2>L’altro braccio è solo spine.</h2><p>Nero pieno e un’ombra grigia sfalsata, come se il filo fosse staccato dal tessuto.</p></div></section>
+    <section id="negativo" data-f="635" style="--h:170"><div class="cap l"><h2>Poi la luce si inverte.</h2><p>Stessa maglia, in negativo. Quello che era nero si accende.</p></div></section>
+  </div>
+
+  <section id="dettagli">
+    <h2>Avvicinati.</h2>
+    <figure class="a"><div class="z"><img src="img/m0.webp" width="1440" height="960" loading="lazy" alt="Macro della stampa nera in rilievo sulla maglina della manica"></div><figcaption><h3>Stampa</h3><p>Dal busto alle maniche alla schiena, senza riquadri.</p></figcaption></figure>
+    <figure class="b"><div class="z"><img src="img/m1.webp" width="1440" height="960" loading="lazy" alt="Macro della costina del collo e della sua cucitura"></div><figcaption><h3>Costina 320 g/m²</h3><p>1×1, 95% cotone e 5% elastan. Tiene la forma del collo.</p></figcaption></figure>
+    <figure class="c"><div class="z"><img src="img/m2.webp" width="1440" height="960" loading="lazy" alt="Macro della doppia cucitura sul polso"></div><figcaption><h3>Doppio ago</h3><p>Su polsi e orlo. Cinque fili all’interno.</p></figcaption></figure>
+    <figure class="d"><div class="z"><img src="img/m3.webp" width="1440" height="960" loading="lazy" alt="Macro della cucitura tra spalla e manica"></div><figcaption><h3>Jersey 240 g/m²</h3><p>100% cotone pettinato ringspun. Spalla scesa, vestibilità ampia.</p></figcaption></figure>
+  </section>
+
+  <section id="versioni">
+    <article class="v b" data-v="bianca"><img src="img/bf.webp" width="960" height="1200" loading="lazy" alt="Maglia bianca, fronte"><img class="back" src="img/br.webp" width="960" height="1200" loading="lazy" alt="Maglia bianca, retro"><div><h2>Bianca</h2><p>Grafica nera e grigia</p><button class="turn" type="button" aria-pressed="false">Vedi il retro</button><a class="btn" href="#prenota">Prenota la bianca</a></div></article>
+    <article class="v n" data-v="nera"><img src="img/nf.webp" width="960" height="1200" loading="lazy" alt="Maglia nera, fronte"><img class="back" src="img/nr.webp" width="960" height="1200" loading="lazy" alt="Maglia nera, retro"><div><h2>Nera</h2><p>Grafica bianca e grigia</p><button class="turn" type="button" aria-pressed="false">Vedi il retro</button><a class="btn" href="#prenota">Prenota la nera</a></div></article>
+  </section>
+
+  <section id="prenota">
+    <div class="shot" aria-hidden="true"><img data-s="bianca" src="img/bf.webp" alt="" loading="lazy"><img data-s="nera" src="img/nf.webp" alt="" loading="lazy"></div>
+    <div class="buy">
+      <h2>Scegli la tua.</h2>
+      <form id="order" novalidate>
+        <fieldset><legend>Versione</legend><div class="seg">
+          <label><input type="radio" name="v" value="bianca"><span>Bianca</span></label>
+          <label><input type="radio" name="v" value="nera" checked><span>Nera</span></label></div></fieldset>
+        <fieldset><legend>Taglia</legend><div class="seg">
+          <label><input type="radio" name="t" value="S"><span>S</span></label>
+          <label><input type="radio" name="t" value="M" checked><span>M</span></label>
+          <label><input type="radio" name="t" value="L"><span>L</span></label></div></fieldset>
+        <dl id="mis"></dl><p class="fit">Centimetri, a capo steso.</p>
+        <label class="f" for="mail">La tua email</label>
+        <div class="row"><input id="mail" type="email" autocomplete="email" placeholder="nome@esempio.it" required aria-describedby="omsg"><button class="btn" type="submit">Prenota la tua</button></div>
+        <p id="omsg" class="msg" role="status">Prenoti senza pagare. Prezzo e data di uscita arrivano prima a chi è in lista.</p>
+      </form>
+    </div>
+  </section>
+
+  <section id="domande">
+    <h2>Prima di prenotare.</h2>
+    <div>
+      <details open><summary>Che taglia prendo?</summary><p>Confronta le misure con una maglia che hai già, stesa sul tavolo. La vestibilità è ampia e la spalla scende.</p></details>
+      <details><summary>La stampa copre anche le maniche?</summary><p>Sì. Una manica è incisa dalla spalla al polso, l’altra è coperta di spine.</p></details>
+      <details><summary>Bianca e nera hanno lo stesso disegno?</summary><p>Sì, una è il negativo dell’altra.</p></details>
+      <details><summary>Quando pago?</summary><p>Non adesso. La prenotazione serve a ricevere prezzo e data prima degli altri.</p></details>
+    </div>
+  </section>
+
+  <section id="contatti">
+    <h2>Scrivici.</h2>
+    <form id="msg" novalidate>
+      <div><label class="f" for="nome">Nome</label><input id="nome" autocomplete="name" required></div>
+      <div><label class="f" for="cmail">Email</label><input id="cmail" type="email" autocomplete="email" required></div>
+      <div class="w"><label class="f" for="testo">Messaggio</label><textarea id="testo" rows="4" required></textarea></div>
+      <button class="btn" type="submit">Invia il messaggio</button>
+      <p id="cmsg" class="msg" role="status"></p>
+    </form>
+  </section>
+</main>
+<footer id="piede"><div id="fword" role="img" aria-label="Skretch"></div><p>Versione dimostrativa. I moduli non inviano dati. Qui andranno Instagram, email e note legali.</p></footer>
+<script src="film/n.js"></script>
+<script src="sito.js"></script>
 </body>
 </html>
